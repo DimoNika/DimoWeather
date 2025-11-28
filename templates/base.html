@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DimoWeather</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+</head>
+<body class="bg-body-tertiary">
+    <div class="container pt-3">
+        <h3>Weather for {{ target }}</h3>
+
+        <div class="my-3" style="max-width: 600px;">
+            <div class="row g-2">
+                <div class="col-12 col-md-5">
+                    <input type="text" id="city_inp" placeholder="City name" class="form-control">
+                </div>
+
+                <div class="col-12 col-md-5">
+                    <input type="text" placeholder="Country code (UA)" id="country_code_inp" class="form-control">
+                </div>
+
+                <div class="col-12 col-md-2 d-grid">
+                    <button type="button" onclick="search()" class="btn btn-success">
+                        Search
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        {% block content %}
+        {% endblock %}
+        
+
+
+    </div>
+    
+    <script>
+function search() {
+    const city_inp = document.getElementById("city_inp");
+    const country_code_inp = document.getElementById("country_code_inp");
+
+    const params = new URLSearchParams();
+
+    if (city_inp.value) params.set("city", city_inp.value);
+    if (country_code_inp.value) params.set("code", country_code_inp.value);
+
+    window.location.search = params.toString();
+}
+
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+</body>
+</html>

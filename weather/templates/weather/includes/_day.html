@@ -1,0 +1,123 @@
+<div id="day_{{ day_index }}" class="border rounded-2 my_card">
+    
+    {{ this_weather|json_script }}
+
+    <!-- icon -->
+    <img src="" alt="test" class="d-block mx-auto">
+
+    <!-- status -->
+    <span class="d-block text-center">Clouds</span>
+
+
+    <!-- date -->
+    <span class="d-block text-center"></span>
+    
+    
+    <p class="my-1 mx-1 fw-bolder">
+        Temperature:
+    </p>
+    <!-- temperature at DAY -->
+    <p class="my-1 mx-2"></p>
+
+    <!-- temperature at NIGHT -->
+    <p class="my-1 mx-2"></p>
+
+
+    <!-- Humidity -->
+    <p class="mt-3 mb-1 mx-2"></p>
+
+    <!-- pressure -->
+    <p class="my-1 mx-2"></p>
+
+    <p class="mt-2 mb-1 mx-1 fw-bolder">
+        Wind:
+    </p>
+
+    <!-- wind speed -->
+    <p class="my-1 mx-2"></p>
+
+    <!-- wind direction -->
+    <p class="my-1 mx-2"></p>
+
+
+    <!-- sunrise -->
+    <p class="mt-3 mb-1 mx-2"></p>
+
+    <!-- sunset -->
+    <p class="my-1 mx-2"></p>
+    
+    <script>
+        (function() {
+            // Today date
+            const parent = document.currentScript.parentElement;
+            
+            const weather = JSON.parse(parent.children[0].textContent);
+            //const weather = JSON.parse(document.currentScript.dataset.weather);
+            console.log(weather);
+
+            
+            // icon
+            parent.children[1].src = `https://openweathermap.org/img/wn/${weather.weather_icon_name}.png`
+
+            // status
+            parent.children[2].innerHTML = weather.status
+
+            // date
+            const date = new Date(weather.reference_time * 1000)
+            parent.children[3].innerHTML = my_date_format(date)
+            
+            // temperature at DAY
+            parent.children[5].innerHTML = `Day: ${to_celcius_temp_format(weather.temperature.day)} °C`
+
+            // temperature at NIGHT
+            parent.children[6].innerHTML = `Night: ${to_celcius_temp_format(weather.temperature.night)} °C`
+
+            // humidity
+            parent.children[7].innerHTML = `Humidity: ${weather.humidity}%`
+
+            // pressure
+            parent.children[8].innerHTML = `Preassure: ${weather.pressure.press}hPa`
+
+            // wind speed
+            parent.children[10].innerHTML = `Speed: ${weather.wind.speed} m/s`
+
+            // wind direction
+            parent.children[11].innerHTML = `Direction: ${weather.wind.deg}°`
+            
+            // sunrise
+            const date_rise = new Date(weather.sunrise_time * 1000);
+            parent.children[12].innerHTML = `Sunrise: ${date_rise.toLocaleTimeString()}`
+
+            // sunset
+            const date_set = new Date(weather.sunset_time * 1000);
+            parent.children[13].innerHTML = `Sunset: ${date_set.toLocaleTimeString()}`
+            
+            //{'reference_time': 1764579600, 'sunset_time': 1764597458, 'sunrise_time': 1764567401, 'clouds': 97, 'rain': {}, 'snow': {}, 'wind': {'speed': 1.66, 'deg': 35}, 'humidity': 74, 'pressure': {'press': 1021, 'sea_level': None}, 'temperature': {'day': 277.29, 'min': 274.93, 'max': 278.39, 'night': 276.3, 'eve': 277.07, 'morn': 274.93, 'feels_like_day': 277.29, 'feels_like_night': 276.3, 'feels_like_eve': 277.07, 'feels_like_morn': 273.32}, 'status': 'Clouds', 'detailed_status': 'overcast clouds', 'weather_code': 804, 'weather_icon_name': '04d', 'visibility_distance': None, 'dewpoint': None, 'humidex': None, 'heat_index': None, 'utc_offset': None, 'uvi': None, 'precipitation_probability': 0}
+            function to_celcius_temp_format(temp) {
+                return (temp - 273.15).toFixed(2);
+            }
+            
+            function my_date_format(date) {
+                const y = date.getFullYear();
+                const m = String(date.getMonth() + 1).padStart(2, "0");
+                const d = String(date.getDate()).padStart(2, "0");
+
+                return `${d} ${m} ${y}`;
+            }
+
+        })();
+    </script>
+
+</div>
+
+<style>
+
+    .my_card {
+        background-color: rgb(206, 212, 218);
+    }
+
+    .my_card:hover {
+        cursor: pointer;
+        background-color: rgb(186, 192, 198);
+    }
+</style>

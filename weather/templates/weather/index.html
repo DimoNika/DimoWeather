@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% load my_tags %}
+
+<div>
+    
+    {{ daily|json_script:"daily_data" }}
+
+    <div class="row row-cols-1 row-cols-md-5">
+
+        {% for weather in daily.weathers %}
+        <div class="col">
+            {% include "weather/includes/_day.html" with this_weather=weather day_index=forloop.counter0 %}
+        </div>
+        {% endfor %}
+               
+    </div>
+
+    {{ three_h.weathers|json_script:"three_h_weathers"}}
+    <div>
+  <canvas id="myChart" style="max-height: 400px;"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+
+
+
+    // ALL DATA
+    const three_h_weathers = JSON.parse(document.getElementById('three_h_weathers').textContent);
+
+    // date days
+    let days = new Array();
+
+    three_h_weathers.forEach((weather) => {
+        const date = new Date(weather.reference_time * 1000);
+
+        if (days.includes(date.getDate())) {
+        
+        } else {
+          days.push(date.getDate());
+        }
+        
+    })
+
+
+        
+    // days_objects = {
+    //  day0: [{datetime: Date, temp: number, something_else: number}, {datetime: Date, temp: number, something_else: number} ...],
+    //  day2: [{datetime: Date, temp: number, something_else: number}, {datetime: Date, temp: number, something_else: number} ...],
+    // ...
+    //}
+    
+    let days_objects = new Object();
+
+    // fill days_objects
+    three_h_weathers.forEach((weather) => {
+        const this_date = new Date(weather.reference_time * 1000);
+        const day = this_date.getDate();
+        
+
+        if (!days_objects[day]) {
+            days_objects[day] = [];
+        }
+        
+        days_objects[day].push(weather);
+    });
+    console.log(days_objects);
+
+
+    // DOM obj of chart
+    const ctx = document.getElementById('myChart');
+
+    // js obj of chart
+    let my_chart = null;
+
+    function drow_chart(day) {
+        // we need all time labels, so we take date that has all of them
+
+        let for_labels  = days_objects[days[2]];
+        // labels - x axis names
+        let my_labels = new Array();
+        // fill labels
+        for_labels.forEach((weather) => {
+            const date = new Date(weather.reference_time * 1000);
+            my_labels.push(`${date.getHours()}:00`);
+        })
+
+        
+        
+        
+        // get needed day
+        let weathers  = days_objects[days[day]];
+        console.log(weathers);
+
+        let my_label = "";
+        let my_data = new Array();
+        
+        
+        weathers.forEach((weather) => {
+
+            const date = new Date(weather.reference_time * 1000);
+            // label - name of chart
+            if (my_label == "") {
+                my_label = my_date_format(date);
+            }
+
+            // data
+            my_data.push((weather.temperature.temp - 273.15).toFixed(2));
+
+
+        })
+
+        // if no all data we have - wee fill empty data
+        let to_add  = 8 - my_data.length;
+        for (let i = 0; i < to_add; i++) {
+            my_data.unshift(NaN);
+        }
+        
+
+        if (my_chart) my_chart.destroy();
+
+        my_chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            // labels: ['Red', 'Blue', 'Yellow', 'Green', 'Purple', 'Orange'],
+            labels: my_labels,
+            datasets: [{
+            // label: '# of Votes',
+            label: my_label,
+            // data: [12, 19, 3, 5, 2, 3],
+            data: my_data,
+            borderWidth: 1,
+            tension: 0.2
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Temperature, °C'
+                    }
+                },
+                x: {
+                 
+                    title: {
+                        display: true,
+                        text: 'Time'
+                    }
+                }
+            }
+        }
+        });
+    }
+
+
+    function my_date_format(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const d = String(date.getDate()).padStart(2, "0");
+
+        return `${d} ${m} ${y}`;
+    }
+
+
+    const d0 = document.getElementById("day_0");
+    const d1 = document.getElementById("day_1");
+    const d2 = document.getElementById("day_2");
+    const d3 = document.getElementById("day_3");
+    const d4 = document.getElementById("day_4");
+
+    drow_chart(0);
+    d0.onclick = () => drow_chart(0);
+    d1.onclick = () => drow_chart(1);
+    d2.onclick = () => drow_chart(2);
+    d3.onclick = () => drow_chart(3);
+    d4.onclick = () => drow_chart(4);
+
+</script>
+</div>
+
+<script>
+
+</script>
+    
+
+
+{% endblock  %}
